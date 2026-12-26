@@ -111,10 +111,10 @@ function renderTelegramJobs(payload) {
     card.innerHTML = `
       <div class="job-card-head">
         <div class="company-logo logo-green">${logoText}</div>
-        <span class="job-type">Telegram</span>
+        <span class="job-type">Saytdan</span>
       </div>
       <div class="job-card-body">
-        <p>@${escapeHtml(payload.channel)}</p>
+        <p>So'ngi e'lon</p>
         <h3>${escapeHtml(post.title)}</h3>
         <div class="job-meta">
           <span><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg> ${escapeHtml(post.location)}</span>
@@ -123,13 +123,43 @@ function renderTelegramJobs(payload) {
       </div>
       <div class="job-card-foot">
         <strong>${escapeHtml(post.salary)}</strong>
-        <a class="telegram-link" href="${escapeHtml(post.link)}" target="_blank" rel="noreferrer">Ko'rish</a>
+        <button class="job-detail-button" type="button" data-detail-index="${grid.children.length}">Batafsil</button>
       </div>
     `;
     grid.appendChild(card);
   });
 
   cards.splice(0, cards.length, ...[...grid.querySelectorAll(".job-card")]);
+  bindDetailButtons(payload.posts);
+}
+
+function bindDetailButtons(posts) {
+  const detailModal = document.querySelector("#job-detail-modal");
+  const closeButton = detailModal.querySelector("[data-close-detail]");
+  const callButton = document.querySelector("#detail-call");
+
+  closeButton.addEventListener("click", () => detailModal.close());
+  detailModal.addEventListener("click", (event) => {
+    if (event.target === detailModal) detailModal.close();
+  });
+
+  document.querySelectorAll(".job-detail-button").forEach((button) => {
+    button.addEventListener("click", () => {
+      const post = posts[Number(button.dataset.detailIndex)];
+      if (!post) return;
+
+      document.querySelector("#detail-location").textContent = post.location;
+      document.querySelector("#detail-title").textContent = post.title;
+      document.querySelector("#detail-category").textContent = post.category;
+      document.querySelector("#detail-salary").textContent = post.salary;
+      document.querySelector("#detail-description").textContent = post.description;
+      callButton.onclick = () => {
+        detailModal.close();
+        modal.showModal();
+      };
+      detailModal.showModal();
+    });
+  });
 }
 
 fetch("jobs.json", { cache: "no-store" })
