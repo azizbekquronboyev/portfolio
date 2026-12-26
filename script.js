@@ -5,6 +5,15 @@ const cards = [...document.querySelectorAll(".job-card")];
 const filters = [...document.querySelectorAll(".filter")];
 const emptyState = document.querySelector("#empty-state");
 let activeCategory = "all";
+const supabaseConfig = window.SUPABASE_CONFIG || {};
+const hasSupabaseConfig =
+  supabaseConfig.url &&
+  supabaseConfig.anonKey &&
+  window.supabase &&
+  !supabaseConfig.url.includes("YOURS");
+const supabase = hasSupabaseConfig
+  ? window.supabase.createClient(supabaseConfig.url, supabaseConfig.anonKey)
+  : null;
 
 function applyFilters() {
   const query = searchInput.value.trim().toLowerCase();
@@ -64,8 +73,45 @@ modal.addEventListener("click", (event) => {
 });
 
 document.querySelector("#modal-form").addEventListener("submit", (event) => {
-  event.preventEventDefault();
+  event.preventDefault();
   const submitButton = event.currentTarget.querySelector("button");
+  const formData = new FormData(event.currentTarget);
+  const jobId = formData.get("jobId");
+
+  if (supabase && jobId) {
+    supabase.auth.getSession().then(async ({ data: sessionData }) => {
+      const user = sessionData.session?.user;
+      if (!user) {
+        modal.close();
+        openAuth("register");
+        return;
+      }
+
+      const { error } = await supabase.from("applications").insert({
+        job_id: jobId,
+        applicant_id: user.id,
+        full_name: formData.get("name"),
+        phone: normalizePhone(formData.get("phone")),
+        message: formData.get("message"),
+      });
+
+      if (error) {
+        submitButton.textContent = error.message;
+        return;
+      }
+
+      submitButton.textContent = "Yuborildi ✓";
+      submitButton.disabled = true;
+      setTimeout(() => {
+        modal.close();
+        event.currentTarget.reset();
+        submitButton.innerHTML = "Yuborish <span>→</span>";
+        submitButton.disabled = false;
+      }, 900);
+    });
+    return;
+  }
+
   submitButton.textContent = "Yuborildi ✓";
   submitButton.disabled = true;
   setTimeout(() => {
@@ -84,6 +130,7 @@ const authTitle = document.querySelector("#auth-title");
 const authSubmit = document.querySelector("#auth-submit");
 const authError = document.querySelector("#auth-error");
 let authMode = "login";
+const employerPanel = document.querySelector("#employer-panel");
 
 function normalizePhone(phone) {
   return phone.replace(/[^\d+]/g, "");
@@ -157,6 +204,55 @@ document.querySelector("#auth-logout").addEventListener("click", () => {
   updateAccountButton();
   authModal.close();
 });
+
+document.querySelector("[data-close-employer]").addEventListener("click", () => {
+  employerPanel.close();
+});
+employerPanel.addEventListener("click", (event) => {
+  if (event.target === employerPanel) employerPanel.close();
+});
+
+document.querySelector("#employer-job-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const errorElement = document.querySelector("#employer-error");
+  errorElement.textContent = "";
+
+  const formData = new FormData(event.currentTarget);
+  const job = {
+    title: formData.get("title"),
+    category: formData.get("category"),
+    location: formData.get("location"),
+    salary: formData.get("salary") || "Kelishiladi",
+    description: formData.get("description"),
+  };
+
+  if (!supabase) {
+    errorElement.textContent = "Backend ulanmagan. Supabase sozlamalarini qo'shing.";
+    return;
+  }
+
+  const { data: sessionData } = await supabase.auth.getSession();
+  const user = sessionData.session?.user;
+  if (!user) {
+    employerPanel.close();
+    openAuth("login");
+    return;
+  }
+
+  const { error } = await supabase.from("jobs").insert({
+    owner_id: user.id,
+    ...job,
+    status: "pending",
+  });
+
+  if (error) {
+    errorElement.textContent = error.message;
+    return;
+  }
+
+  employerPanel.close();
+  event.currentTarget.reset();
+});
 authModal.addEventListener("click", (event) => {
   if (event.target === authModal) authModal.close();
 });
@@ -172,6 +268,61 @@ authForm.addEventListener("submit", async (event) => {
   if (!phone || password.length < 6) {
     authError.textContent = "Telefon va kamida 6 belgili parolni kiriting.";
     return;
+  }
+
+  if (supabase) {
+    try {
+      if (authMode === "register") {
+        const fullName = String(formData.get("fullName") || "").trim();
+        if (!fullName) {
+          authError.textContent = "Ism familiyangizni kiriting.";
+          return;
+        }
+        const { data, error } = await supabase.auth.signUp({
+          phone,
+          password,
+          options: {
+            data: {
+              full_name: fullName,
+              role: formData.get("role"),
+            },
+          },
+        });
+        if (error) throw error;
+        if (!data.session) {
+          authError.textContent = "SMS tasdiqlash kodi yuborildi. Telefonni tasdiqlang.";
+          return;
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ phone, password });
+        if (error) throw error;
+      }
+
+      const { data: sessionData } = await supabase.auth.getSession();
+      const user = sessionData.session?.user;
+      if (user) {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("full_name, role")
+          .eq("id", user.id)
+          .maybeSingle();
+        localStorage.setItem(
+          "shovotIshBorSession",
+          JSON.stringify({
+            fullName: profile?.full_name || user.phone,
+            phone: user.phone,
+            role: profile?.role || "jobseeker",
+          })
+        );
+        updateAccountButton();
+      }
+      authModal.close();
+      authForm.reset();
+      return;
+    } catch (error) {
+      authError.textContent = error.message || "Kirish vaqtida xatolik yuz berdi.";
+      return;
+    }
   }
 
   const passwordHash = await hashPassword(password);
@@ -224,7 +375,7 @@ document.querySelectorAll("[data-post-job]").forEach((button) => {
       authError.textContent = "Bu bo'lim faqat ish beruvchilar uchun.";
       return;
     }
-    modal.showModal();
+    employerPanel.showModal();
   });
 });
 
@@ -322,6 +473,7 @@ function bindDetailButtons(posts) {
       document.querySelector("#detail-category").textContent = post.category;
       document.querySelector("#detail-salary").textContent = post.salary;
       document.querySelector("#detail-description").textContent = post.description;
+      document.querySelector('#modal-form [name="jobId"]').value = post.id || "";
       callButton.onclick = () => {
         detailModal.close();
         if (!getSession()) {
@@ -338,7 +490,32 @@ function bindDetailButtons(posts) {
 
 fetch("jobs.json", { cache: "no-store" })
   .then((response) => (response.ok ? response.json() : null))
-  .then((payload) => {
-    if (payload) renderTelegramJobs(payload);
+  .then(async (payload) => {
+    if (!payload) payload = { channel: "Xorazm_ish", posts: [] };
+
+    if (supabase) {
+      const { data: jobs, error } = await supabase
+        .from("jobs")
+        .select("id,title,description,category,location,salary,created_at")
+        .eq("status", "published")
+        .order("created_at", { ascending: false })
+        .limit(40);
+
+      if (!error && jobs?.length) {
+        const websiteJobs = jobs.map((job) => ({
+          id: job.id,
+          title: job.title,
+          description: job.description,
+          category: job.category,
+          location: job.location,
+          salary: job.salary || "Kelishiladi",
+          date: job.created_at,
+          link: "",
+        }));
+        payload.posts = [...websiteJobs, ...payload.posts];
+      }
+    }
+
+    if (payload.posts.length) renderTelegramJobs(payload);
   })
   .catch(() => {});

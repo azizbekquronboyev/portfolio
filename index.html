@@ -231,6 +231,7 @@
       <p class="modal-kicker">Shovot Ish Bor</p>
       <h2>So'rov yuboring</h2>
       <form id="modal-form">
+        <input type="hidden" name="jobId" />
         <label>Ism familiya<input name="name" required placeholder="Masalan, Azizbek Quronboyev" /></label>
         <label>Telefon raqam<input name="phone" required inputmode="tel" placeholder="+998 99 000 00 00" /></label>
         <label>Qo'shimcha ma'lumot<textarea name="message" rows="3" placeholder="Lavozim yoki tajribangiz haqida"></textarea></label>
@@ -275,6 +276,37 @@
       <button class="auth-logout" id="auth-logout" type="button" hidden>Profildan chiqish</button>
     </dialog>
 
+    <dialog class="modal employer-panel" id="employer-panel">
+      <button class="modal-close" type="button" aria-label="Yopish" data-close-employer>×</button>
+      <p class="modal-kicker">Ish beruvchi paneli</p>
+      <h2>Yangi ish joylash</h2>
+      <form id="employer-job-form">
+        <label>Lavozim<input name="title" required placeholder="Masalan, Sotuvchi konsultant" /></label>
+        <label>Yo'nalish
+          <select name="category" required>
+            <option value="Do'kon">Do'kon</option>
+            <option value="Ta'lim">Ta'lim</option>
+            <option value="Ulgurji">Ulgurji</option>
+            <option value="Transport">Transport</option>
+            <option value="Servis">Servis</option>
+          </select>
+        </label>
+        <label>Hudud
+          <select name="location" required>
+            <option value="Shovot">Shovot</option>
+            <option value="Urganch">Urganch</option>
+            <option value="Xiva">Xiva</option>
+          </select>
+        </label>
+        <label>Maosh<input name="salary" placeholder="Masalan, 3 500 000 so'm" /></label>
+        <label>To'liq tavsif<textarea name="description" required rows="5" placeholder="Talablar, ish vaqti, telefon"></textarea></label>
+        <p class="auth-error" id="employer-error" role="alert"></p>
+        <button type="submit">E'lonni joylash <span>→</span></button>
+      </form>
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
     <script src="script.js"></script>
   </body>
 </html>
