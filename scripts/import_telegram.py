@@ -122,7 +122,7 @@ def parse_posts(markup):
 
         lines = [line.strip(" .") for line in text.splitlines() if line.strip()]
         title = "Ish o'rinlari"
-        skip_prefixes = ("#ish", "talablar:", "ish vaqti:", "ish tartibi:", "manzil:", "mo'ljal:", "oylik:", "kunlik:", "tel:")
+        skip_prefixes = ("#ish", "ish", "talablar:", "ish vaqti:", "ish tartibi:", "manzil:", "mo'ljal:", "oylik:", "kunlik:", "tel:")
         for line in lines:
             cleaned = re.sub(r"^[#📢🔥✅•\-\d.)\s]+", "", line).strip()
             lowered = cleaned.lower()
