@@ -121,8 +121,15 @@ def parse_posts(markup):
             continue
 
         lines = [line.strip(" .") for line in text.splitlines() if line.strip()]
-        title = lines[0] if lines else "Ish o'rinlari"
-        title = re.sub(r"^[#📢🔥✅•\-\d.)\s]+", "", title)
+        title = "Ish o'rinlari"
+        skip_prefixes = ("#ish", "talablar:", "ish vaqti:", "ish tartibi:", "manzil:", "mo'ljal:", "oylik:", "kunlik:", "tel:")
+        for line in lines:
+            cleaned = re.sub(r"^[#📢🔥✅•\-\d.)\s]+", "", line).strip()
+            lowered = cleaned.lower()
+            if not cleaned or cleaned.startswith("👉") or any(lowered.startswith(prefix) for prefix in skip_prefixes):
+                continue
+            title = cleaned
+            break
         if len(title) > 72:
             title = title[:69].rstrip() + "..."
 

@@ -99,6 +99,8 @@ function renderTelegramJobs(payload) {
 
   const grid = document.querySelector("#job-grid");
   grid.replaceChildren();
+  const statValues = document.querySelectorAll(".stats strong");
+  if (statValues.length) statValues[0].textContent = String(payload.posts.length);
 
   payload.posts.forEach((post) => {
     const card = document.createElement("article");
@@ -108,14 +110,27 @@ function renderTelegramJobs(payload) {
     card.dataset.search = `${post.title} ${post.description}`.toLowerCase();
 
     const logoText = escapeHtml(post.category.slice(0, 2).toUpperCase());
+    const logoClasses = {
+      "Ta'lim": "logo-blue",
+      "Transport": "logo-yellow",
+      "Servis": "logo-purple",
+      "Ulgurji": "logo-red",
+      "Do'kon": "logo-green",
+    };
+    const logoClass = logoClasses[post.category] || "logo-green";
+    const cleanTitle = post.title
+      .replace(/^📋\s*/, "")
+      .replace(/^\s*(#ish|ish)\s*/i, "")
+      .replace(/\s+/g, " ")
+      .trim();
     card.innerHTML = `
       <div class="job-card-head">
-        <div class="company-logo logo-green">${logoText}</div>
+        <div class="company-logo ${logoClass}">${logoText}</div>
         <span class="job-type">Saytdan</span>
       </div>
       <div class="job-card-body">
-        <p>So'ngi e'lon</p>
-        <h3>${escapeHtml(post.title)}</h3>
+        <p>${escapeHtml(post.category)}</p>
+        <h3>${escapeHtml(cleanTitle || post.title)}</h3>
         <div class="job-meta">
           <span><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg> ${escapeHtml(post.location)}</span>
           <span>${escapeHtml(dateLabel(post.date))}</span>
