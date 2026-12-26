@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Shovot Ish Bor - Shovot shahridagi ish o'rinlari va ishchilar platformasi." />
+    <title>Shovot Ish Bor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="header">
+      <a class="logo" href="#" aria-label="Bosh sahifa">
+        <span class="logo-mark">S</span>
+        <span>Shovot<br /><strong>Ish Bor</strong></span>
+      </a>
+      <nav class="nav" aria-label="Asosiy navigatsiya">
+        <a class="active" href="#jobs">Ish o'rinlari</a>
+        <a href="#categories">Yo'nalishlar</a>
+        <a href="#employer">Ish beruvchilar</a>
+      </nav>
+      <button class="post-job" type="button" data-open-modal>+ Ish joylash</button>
+      <button class="menu-button" type="button" aria-label="Menyuni ochish" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> Shovot va tuman bo'yicha</p>
+          <h1>O'zingizga mos <em>ish joyini</em> toping.</h1>
+          <p class="hero-text">Mahalliy ish o'rinlari, ishonchli ish beruvchilar va oson murojaat - barchasi bir joyda.</p>
+        </div>
+        <div class="search-panel">
+          <form id="search-form">
+            <label>
+              <span class="field-label">Lavozim yoki kompaniya</span>
+              <span class="field-control">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+                <input id="search-input" type="search" placeholder="Masalan, sotuvchi" />
+              </span>
+            </label>
+            <label>
+              <span class="field-label">Hudud</span>
+              <span class="field-control">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg>
+                <select id="location-select">
+                  <option value="all">Barcha hududlar</option>
+                  <option value="Shovot">Shovot</option>
+                  <option value="Urganch">Urganch</option>
+                  <option value="Xiva">Xiva</option>
+                </select>
+              </span>
+            </label>
+            <button class="search-button" type="submit">Qidirish <span>→</span></button>
+          </form>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="Platforma statistikasi">
+        <div><strong>124</strong><span>Faol ish o'rinlari</span></div>
+        <div><strong>38</strong><span>Ish beruvchi kompaniya</span></div>
+        <div><strong>2 640</strong><span>Topilgan murojaat</span></div>
+      </section>
+
+      <section class="content" id="jobs">
+        <div class="section-heading">
+          <div>
+            <p>Eng so'nggi</p>
+            <h2>Faol e'lonlar</h2>
+          </div>
+          <a href="#jobs">Barchasini ko'rish <span>→</span></a>
+        </div>
+
+        <div class="filters" id="categories" aria-label="Yo'nalish bo'yicha filter">
+          <button class="filter active" type="button" data-category="all">Barchasi</button>
+          <button class="filter" type="button" data-category="Do'kon">Do'kon</button>
+          <button class="filter" type="button" data-category="Ta'lim">Ta'lim</button>
+          <button class="filter" type="button" data-category="Ulgurji">Ulgurji</button>
+          <button class="filter" type="button" data-category="Transport">Transport</button>
+          <button class="filter" type="button" data-category="Servis">Servis</button>
+        </div>
+
+        <div class="job-grid" id="job-grid">
+          <article class="job-card" data-category="Do'kon" data-location="Shovot" data-search="sotuvchi texnomarket shovot">
+            <div class="job-card-head">
+              <div class="company-logo logo-green">TM</div>
+              <span class="job-type">To'liq stavka</span>
+            </div>
+            <div class="job-card-body">
+              <p>TexnoMarket</p>
+              <h3>Sotuvchi konsultant</h3>
+              <div class="job-meta">
+                <span><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg> Shovot</span>
+                <span>1 kun oldin</span>
+              </div>
+            </div>
+            <div class="job-card-foot">
+              <strong>3 500 000 so'm <small>/ oy</small></strong>
+              <button type="button" data-open-modal>Murojaat</button>
+            </div>
+          </article>
+
+          <article class="job-card" data-category="Ta'lim" data-location="Urganch" data-search="o'qituvchi ingliz tili inglischa urgentch learnlab">
+            <div class="job-card-head">
+              <div class="company-logo logo-blue">LL</div>
+              <span class="job-type">Yarim stavka</span>
+            </div>
+            <div class="job-card-body">
+              <p>LearnLab</p>
+              <h3>Ingliz tili o'qituvchisi</h3>
+              <div class="job-meta">
+                <span><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg> Urganch</span>
+                <span>Bugun</span>
+              </div>
+            </div>
+            <div class="job-card-foot">
+              <strong>4 000 000 so'm <small>/ oy</small></strong>
+              <button type="button" data-open-modal>Murojaat</button>
+            </div>
+          </article>
+
+          <article class="job-card" data-category="Ulgurji" data-location="Shovot" data-search="omborchi mezon logistika shovot">
+            <div class="job-card-head">
+              <div class="company-logo logo-red">M</div>
+              <span class="job-type">Smena</span>
+            </div>
+            <div class="job-card-body">
+              <p>Mezon Logistics</p>
+              <h3>Omborchi</h3>
+              <div class="job-meta">
+                <span><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg> Shovot</span>
+                <span>2 kun oldin</span>
+              </div>
+            </div>
+            <div class="job-card-foot">
+              <strong>3 800 000 so'm <small>/ oy</small></strong>
+              <button type="button" data-open-modal>Murojaat</button>
+            </div>
+          </article>
+
+          <article class="job-card" data-category="Transport" data-location="Xiva" data-search="haydovchi lacetti xiva express">
+            <div class="job-card-head">
+              <div class="company-logo logo-yellow">XE</div>
+              <span class="job-type">To'liq stavka</span>
+            </div>
+            <div class="job-card-body">
+              <p>Xiva Express</p>
+              <h3>Haydovchi (Lacetti)</h3>
+              <div class="job-meta">
+                <span><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg> Xiva</span>
+                <span>3 kun oldin</span>
+              </div>
+            </div>
+            <div class="job-card-foot">
+              <strong>Kelishiladi</strong>
+              <button type="button" data-open-modal>Murojaat</button>
+            </div>
+          </article>
+
+          <article class="job-card" data-category="Servis" data-location="Urganch" data-search="admin kassir beauty salon urgentch">
+            <div class="job-card-head">
+              <div class="company-logo logo-purple">BS</div>
+              <span class="job-type">Smena</span>
+            </div>
+            <div class="job-card-body">
+              <p>Beauty Studio</p>
+              <h3>Admin - kassir</h3>
+              <div class="job-meta">
+                <span><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg> Urganch</span>
+                <span>4 kun oldin</span>
+              </div>
+            </div>
+            <div class="job-card-foot">
+              <strong>3 000 000 so'm <small>/ oy</small></strong>
+              <button type="button" data-open-modal>Murojaat</button>
+            </div>
+          </article>
+
+          <article class="job-card" data-category="Do'kon" data-location="Shovot" data-search="kassir operator orom fayz shovot">
+            <div class="job-card-head">
+              <div class="company-logo logo-orange">OF</div>
+              <span class="job-type">To'liq stavka</span>
+            </div>
+            <div class="job-card-body">
+              <p>Orom Fayz</p>
+              <h3>Kassir - operator</h3>
+              <div class="job-meta">
+                <span><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2"/></svg> Shovot</span>
+                <span>5 kun oldin</span>
+              </div>
+            </div>
+            <div class="job-card-foot">
+              <strong>3 200 000 so'm <small>/ oy</small></strong>
+              <button type="button" data-open-modal>Murojaat</button>
+            </div>
+          </article>
+        </div>
+        <p class="empty-state" id="empty-state" hidden>Bu filter bo'yicha ish o'rinlari topilmadi.</p>
+      </section>
+
+      <section class="employer" id="employer">
+        <div>
+          <p>Ish beruvchilar uchun</p>
+          <h2>Shovotning eng yaxshi mutaxassislarini toping.</h2>
+        </div>
+        <button type="button" data-open-modal>Bepul e'lon joylash <span>→</span></button>
+      </section>
+    </main>
+
+    <footer>
+      <a class="logo footer-logo" href="#">
+        <span class="logo-mark">S</span>
+        <span>Shovot<br /><strong>Ish Bor</strong></span>
+      </a>
+      <p>Shovot bo'yicha ish o'rinlari platformasi.</p>
+      <div class="footer-links">
+        <a href="tel:+998995479986">+998 99 547 99 86</a>
+        <a href="https://instagram.com/azizbek_quronboyev" target="_blank" rel="noreferrer">Instagram</a>
+      </div>
+    </footer>
+
+    <dialog class="modal" id="job-modal">
+      <button class="modal-close" type="button" aria-label="Yopish">×</button>
+      <p class="modal-kicker">Shovot Ish Bor</p>
+      <h2>So'rov yuboring</h2>
+      <form id="modal-form">
+        <label>Ism familiya<input name="name" required placeholder="Masalan, Azizbek Quronboyev" /></label>
+        <label>Telefon raqam<input name="phone" required inputmode="tel" placeholder="+998 99 000 00 00" /></label>
+        <label>Qo'shimcha ma'lumot<textarea name="message" rows="3" placeholder="Lavozim yoki tajribangiz haqida"></textarea></label>
+        <button type="submit">Yuborish <span>→</span></button>
+      </form>
+    </dialog>
+
+    <script src="script.js"></script>
+  </body>
+</html>
