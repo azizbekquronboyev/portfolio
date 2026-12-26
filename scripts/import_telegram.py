@@ -33,7 +33,7 @@ def infer_category(text):
     rules = (
         ("Ta'lim", ("o'qituvchi", "o`qituvchi", "maktab", "o'quv", "pedagog")),
         ("Transport", ("haydovchi", "mashina", "logistika")),
-        ("Servis", ("kassir", "admin", "stilist", "oshpaz", "sartarosh")),
+        ("Servis", ("kassir", "admin", "stilist", "oshpaz", "sartarosh", "idish yuvuvchi", "tozalik")),
         ("Ulgurji", ("ombor", "sotuv", "sotuvchi", "mahsulot")),
     )
     for category, keywords in rules:
@@ -53,9 +53,13 @@ def infer_location(text):
 
 
 def infer_salary(text):
-    match = re.search(r"(\d[\d\s]*(?:000)?\s*(?:so['`’]?m|sum))", text, re.I)
+    match = re.search(
+        r"(Oylik\s*:\s*)?(\d[\d.\s]*(?:-\s*\d[\d.\s]*)?\s*(?:so['`’]?m|sum))",
+        text,
+        re.I,
+    )
     if match:
-        salary = re.sub(r"\s+", " ", match.group(1)).strip()
+        salary = re.sub(r"\s+", " ", match.group(2)).strip()
         return salary
     return "Kelishiladi"
 
