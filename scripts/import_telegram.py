@@ -64,6 +64,39 @@ def infer_salary(text):
     return "Kelishiladi"
 
 
+def is_job_post(text):
+    lowered = text.lower()
+    exclude_markers = (
+        "#mulohaza",
+        "bir hukmdordan",
+        "maqola",
+        "fikr",
+        "maslahat",
+    )
+    if any(marker in lowered for marker in exclude_markers):
+        return False
+
+    include_markers = (
+        "#ish",
+        "vakansiya",
+        "ish o'rinlari",
+        "ishga taklif",
+        "ishchi",
+        "o'qituvchi",
+        "haydovchi",
+        "sotuvchi",
+        "kassir",
+        "admin",
+        "operator",
+        "ombor",
+        "ofitsiant",
+        "farmasevt",
+        "undiruvchi",
+        "tozalik",
+    )
+    return any(marker in lowered for marker in include_markers)
+
+
 def parse_posts(markup):
     text_matches = re.findall(
         r'<div[^>]*class="[^"]*\btgme_widget_message_text\b[^"]*"[^>]*>(.*?)</div>',
@@ -84,7 +117,7 @@ def parse_posts(markup):
     posts = []
     for index, raw_text in enumerate(text_matches):
         text = strip_tags(raw_text)
-        if not text or len(text) < 12:
+        if not text or len(text) < 12 or not is_job_post(text):
             continue
 
         lines = [line.strip(" .") for line in text.splitlines() if line.strip()]
