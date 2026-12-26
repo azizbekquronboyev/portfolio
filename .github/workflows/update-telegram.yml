@@ -1,0 +1,31 @@
+name: Update Telegram job posts
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Import public Telegram channel
+        run: python3 scripts/import_telegram.py Xorazm_ish
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add jobs.json
+          if git diff --cached --quiet; then
+            echo "No Telegram updates"
+            exit 0
+          fi
+          git commit -m "Update Telegram job posts"
+          git push
