@@ -21,7 +21,10 @@
         <a href="#categories">Yo'nalishlar</a>
         <a href="#employer">Ish beruvchilar</a>
       </nav>
-      <button class="post-job" type="button" data-open-modal>+ Ish joylash</button>
+      <div class="header-actions">
+        <button class="login-button" type="button" data-open-auth>Kirish</button>
+        <button class="post-job" type="button" data-post-job>+ Ish joylash</button>
+      </div>
       <button class="menu-button" type="button" aria-label="Menyuni ochish" aria-expanded="false">
         <span></span><span></span>
       </button>
@@ -207,7 +210,7 @@
           <p>Ish beruvchilar uchun</p>
           <h2>Shovotning eng yaxshi mutaxassislarini toping.</h2>
         </div>
-        <button type="button" data-open-modal>Bepul e'lon joylash <span>→</span></button>
+        <button type="button" data-post-job>Bepul e'lon joylash <span>→</span></button>
       </section>
     </main>
 
@@ -245,6 +248,31 @@
       </div>
       <p class="detail-description" id="detail-description"></p>
       <button class="detail-call" type="button" id="detail-call">Murojaat qilish</button>
+    </dialog>
+
+    <dialog class="modal auth-modal" id="auth-modal">
+      <button class="modal-close" type="button" aria-label="Yopish" data-close-auth>×</button>
+      <p class="modal-kicker">Shovot Ish Bor</p>
+      <div class="auth-tabs" role="tablist" aria-label="Ro'yxatdan o'tish yoki kirish">
+        <button class="auth-tab active" type="button" role="tab" data-auth-mode="login">Kirish</button>
+        <button class="auth-tab" type="button" role="tab" data-auth-mode="register">Ro'yxatdan o'tish</button>
+      </div>
+      <h2 id="auth-title">Profilga kiring</h2>
+      <form id="auth-form">
+        <div class="auth-register-fields" hidden>
+          <label>Ism familiya<input name="fullName" autocomplete="name" placeholder="Ismingizni kiriting" /></label>
+          <fieldset class="auth-role">
+            <legend>Profil turi</legend>
+            <label><input type="radio" name="role" value="jobseeker" checked /> Ish izlovchi</label>
+            <label><input type="radio" name="role" value="employer" /> Ish beruvchi</label>
+          </fieldset>
+        </div>
+        <label>Telefon raqam<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="+998 99 000 00 00" /></label>
+        <label>Parol<input name="password" required type="password" minlength="6" autocomplete="current-password" placeholder="Kamida 6 belgi" /></label>
+        <p class="auth-error" id="auth-error" role="alert"></p>
+        <button type="submit" id="auth-submit">Kirish <span>→</span></button>
+      </form>
+      <button class="auth-logout" id="auth-logout" type="button" hidden>Profildan chiqish</button>
     </dialog>
 
     <script src="script.js"></script>

@@ -76,6 +76,160 @@ document.querySelector("#modal-form").addEventListener("submit", (event) => {
   }, 900);
 });
 
+const authModal = document.querySelector("#auth-modal");
+const authForm = document.querySelector("#auth-form");
+const authTabs = [...document.querySelectorAll(".auth-tab")];
+const authRegisterFields = document.querySelector(".auth-register-fields");
+const authTitle = document.querySelector("#auth-title");
+const authSubmit = document.querySelector("#auth-submit");
+const authError = document.querySelector("#auth-error");
+let authMode = "login";
+
+function normalizePhone(phone) {
+  return phone.replace(/[^\d+]/g, "");
+}
+
+async function hashPassword(password) {
+  const bytes = new TextEncoder().encode(password);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function getUsers() {
+  try {
+    return JSON.parse(localStorage.getItem("shovotIshBorUsers") || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function getSession() {
+  try {
+    return JSON.parse(localStorage.getItem("shovotIshBorSession") || "null");
+  } catch {
+    return null;
+  }
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  authTabs.forEach((tab) => tab.classList.toggle("active", tab.dataset.authMode === mode));
+  authRegisterFields.hidden = mode !== "register";
+  authTitle.textContent = mode === "register" ? "Yangi profil yarating" : "Profilga kiring";
+  authSubmit.innerHTML = mode === "register" ? "Ro'yxatdan o'tish <span>→</span>" : "Kirish <span>→</span>";
+  authForm.elements.fullName.required = mode === "register";
+  authForm.elements.password.autocomplete = mode === "register" ? "new-password" : "current-password";
+  authError.textContent = "";
+  const logoutButton = document.querySelector("#auth-logout");
+  logoutButton.hidden = mode !== "login" || !getSession();
+  if (getSession() && mode === "login") {
+    authTitle.textContent = "Profilingiz";
+  }
+}
+
+function updateAccountButton() {
+  const session = getSession();
+  const button = document.querySelector(".login-button");
+  if (!button) return;
+  if (session) {
+    button.textContent = session.fullName || "Profil";
+  } else {
+    button.textContent = "Kirish";
+  }
+}
+
+function openAuth(mode = "login") {
+  setAuthMode(mode);
+  authModal.showModal();
+}
+
+document.querySelectorAll("[data-open-auth]").forEach((button) => {
+  button.addEventListener("click", () => openAuth("login"));
+});
+
+authTabs.forEach((tab) => {
+  tab.addEventListener("click", () => setAuthMode(tab.dataset.authMode));
+});
+
+document.querySelector("[data-close-auth]").addEventListener("click", () => authModal.close());
+document.querySelector("#auth-logout").addEventListener("click", () => {
+  localStorage.removeItem("shovotIshBorSession");
+  updateAccountButton();
+  authModal.close();
+});
+authModal.addEventListener("click", (event) => {
+  if (event.target === authModal) authModal.close();
+});
+
+authForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  authError.textContent = "";
+
+  const formData = new FormData(authForm);
+  const phone = normalizePhone(formData.get("phone"));
+  const password = formData.get("password");
+
+  if (!phone || password.length < 6) {
+    authError.textContent = "Telefon va kamida 6 belgili parolni kiriting.";
+    return;
+  }
+
+  const passwordHash = await hashPassword(password);
+  const users = getUsers();
+
+  if (authMode === "register") {
+    const fullName = String(formData.get("fullName") || "").trim();
+    if (!fullName) {
+      authError.textContent = "Ism familiyangizni kiriting.";
+      return;
+    }
+    if (users.some((user) => user.phone === phone)) {
+      authError.textContent = "Bu telefon raqami bilan profil mavjud.";
+      return;
+    }
+
+    const user = {
+      fullName,
+      phone,
+      role: formData.get("role"),
+      passwordHash,
+    };
+    users.push(user);
+    localStorage.setItem("shovotIshBorUsers", JSON.stringify(users));
+    localStorage.setItem("shovotIshBorSession", JSON.stringify({ fullName: user.fullName, phone: user.phone, role: user.role }));
+  } else {
+    const user = users.find((item) => item.phone === phone && item.passwordHash === passwordHash);
+    if (!user) {
+      authError.textContent = "Telefon raqami yoki parol noto'g'ri.";
+      return;
+    }
+    localStorage.setItem("shovotIshBorSession", JSON.stringify({ fullName: user.fullName, phone: user.phone, role: user.role }));
+  }
+
+  authModal.close();
+  authForm.reset();
+  updateAccountButton();
+});
+
+document.querySelectorAll("[data-post-job]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const session = getSession();
+    if (!session) {
+      openAuth("register");
+      authError.textContent = "Ish joylash uchun ro'yxatdan o'ting.";
+      return;
+    }
+    if (session.role !== "employer") {
+      openAuth("login");
+      authError.textContent = "Bu bo'lim faqat ish beruvchilar uchun.";
+      return;
+    }
+    modal.showModal();
+  });
+});
+
+updateAccountButton();
+
 function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -170,7 +324,12 @@ function bindDetailButtons(posts) {
       document.querySelector("#detail-description").textContent = post.description;
       callButton.onclick = () => {
         detailModal.close();
-        modal.showModal();
+        if (!getSession()) {
+          openAuth("register");
+          authError.textContent = "Murojaat qilish uchun ro'yxatdan o'ting.";
+        } else {
+          modal.showModal();
+        }
       };
       detailModal.showModal();
     });
