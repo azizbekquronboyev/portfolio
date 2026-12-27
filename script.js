@@ -131,6 +131,10 @@ const authSubmit = document.querySelector("#auth-submit");
 const authError = document.querySelector("#auth-error");
 let authMode = "login";
 const employerPanel = document.querySelector("#employer-panel");
+const otpFields = document.querySelector(".otp-fields");
+const resetPasswordField = document.querySelector(".reset-password-field");
+const accountModal = document.querySelector("#account-modal");
+let otpWaiting = false;
 
 function normalizePhone(phone) {
   return phone.replace(/[^\d+]/g, "");
@@ -160,10 +164,26 @@ function getSession() {
 
 function setAuthMode(mode) {
   authMode = mode;
+  otpWaiting = false;
   authTabs.forEach((tab) => tab.classList.toggle("active", tab.dataset.authMode === mode));
   authRegisterFields.hidden = mode !== "register";
-  authTitle.textContent = mode === "register" ? "Yangi profil yarating" : "Profilga kiring";
-  authSubmit.innerHTML = mode === "register" ? "Ro'yxatdan o'tish <span>→</span>" : "Kirish <span>→</span>";
+  otpFields.hidden = mode !== "sms" && mode !== "reset";
+  resetPasswordField.hidden = mode !== "reset";
+  authForm.elements.otp.required = mode === "sms" || mode === "reset";
+  authForm.elements.newPassword.required = mode === "reset";
+  authForm.elements.password.hidden = mode === "sms" || mode === "reset";
+  authForm.elements.password.closest("label").hidden = mode === "sms" || mode === "reset";
+  authForm.elements.password.required = mode === "login" || mode === "register";
+  authTitle.textContent =
+    mode === "register" ? "Yangi profil yarating" :
+    mode === "sms" ? "SMS orqali kirish" :
+    mode === "reset" ? "Parolni tiklash" :
+    "Profilga kiring";
+  authSubmit.innerHTML =
+    mode === "register" ? "Ro'yxatdan o'tish <span>→</span>" :
+    mode === "sms" ? "SMS kodini olish <span>→</span>" :
+    mode === "reset" ? "Tiklash kodini olish <span>→</span>" :
+    "Kirish <span>→</span>";
   authForm.elements.fullName.required = mode === "register";
   authForm.elements.password.autocomplete = mode === "register" ? "new-password" : "current-password";
   authError.textContent = "";
@@ -185,6 +205,45 @@ function updateAccountButton() {
   }
 }
 
+async function openAccountModal() {
+  const session = getSession();
+  if (!session) {
+    openAuth("login");
+    return;
+  }
+
+  document.querySelector("#account-name").textContent = session.fullName || "Profil";
+  document.querySelector("#account-role").textContent =
+    session.role === "employer" ? "Ish beruvchi" :
+    session.role === "admin" ? "Administrator" :
+    "Ish izlovchi";
+  document.querySelector("#account-phone").textContent = session.phone || "";
+  document.querySelector("#account-avatar").textContent =
+    (session.fullName || "F").charAt(0).toUpperCase();
+
+  const employerButton = document.querySelector("#account-employer-action");
+  employerButton.hidden = session.role !== "employer" && session.role !== "admin";
+
+  if (supabase) {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const user = sessionData.session?.user;
+    if (user) {
+      const [applicationsResult, jobsResult] = await Promise.all([
+        supabase.from("applications").select("id", { count: "exact", head: true }).eq("applicant_id", user.id),
+        supabase.from("jobs").select("id", { count: "exact", head: true }).eq("owner_id", user.id),
+      ]);
+      document.querySelector("#account-applications-count").textContent =
+        String(applicationsResult.count || 0);
+      document.querySelector("#account-jobs-count").textContent =
+        String(jobsResult.count || 0);
+    }
+  }
+
+  accountModal.showModal();
+}
+
+window.openAccountModal = openAccountModal;
+
 function openAuth(mode = "login") {
   setAuthMode(mode);
   authModal.showModal();
@@ -195,12 +254,34 @@ window.openAuthModal = openAuth;
 authTabs.forEach((tab) => {
   tab.addEventListener("click", () => setAuthMode(tab.dataset.authMode));
 });
+document.querySelectorAll("[data-auth-mode='sms'], [data-auth-mode='reset']").forEach((button) => {
+  button.addEventListener("click", () => setAuthMode(button.dataset.authMode));
+});
 
 document.querySelector("[data-close-auth]").addEventListener("click", () => authModal.close());
 document.querySelector("#auth-logout").addEventListener("click", () => {
   localStorage.removeItem("shovotIshBorSession");
   updateAccountButton();
   authModal.close();
+});
+
+document.querySelector("[data-close-account]").addEventListener("click", () => accountModal.close());
+accountModal.addEventListener("click", (event) => {
+  if (event.target === accountModal) accountModal.close();
+});
+document.querySelector("#account-logout").addEventListener("click", async () => {
+  if (supabase) await supabase.auth.signOut();
+  localStorage.removeItem("shovotIshBorSession");
+  updateAccountButton();
+  accountModal.close();
+});
+document.querySelector("#account-employer-action").addEventListener("click", () => {
+  accountModal.close();
+  employerPanel.showModal();
+});
+document.querySelector("#account-job-action").addEventListener("click", () => {
+  accountModal.close();
+  document.querySelector("#jobs").scrollIntoView({ behavior: "smooth" });
 });
 
 document.querySelector("[data-close-employer]").addEventListener("click", () => {
@@ -262,14 +343,79 @@ authForm.addEventListener("submit", async (event) => {
   const formData = new FormData(authForm);
   const phone = normalizePhone(formData.get("phone"));
   const password = formData.get("password");
+  const otp = String(formData.get("otp") || "").trim();
+  const newPassword = String(formData.get("newPassword") || "");
 
-  if (!phone || password.length < 6) {
+  if (!phone) {
+    authError.textContent = "Telefon raqamingizni kiriting.";
+    return;
+  }
+
+  if ((authMode === "login" || authMode === "register") && password.length < 6) {
     authError.textContent = "Telefon va kamida 6 belgili parolni kiriting.";
     return;
   }
 
   if (supabase) {
     try {
+      if (authMode === "sms" || authMode === "reset") {
+        if (!otpWaiting) {
+          const { error } = await supabase.auth.signInWithOtp({
+            phone,
+            options: authMode === "reset" ? { shouldCreateUser: false } : { shouldCreateUser: true },
+          });
+          if (error) throw error;
+          otpWaiting = true;
+          authSubmit.innerHTML = "SMS kodini tasdiqlash <span>→</span>";
+          authError.textContent = "SMS tasdiqlash kodi yuborildi.";
+          authForm.elements.otp.required = true;
+          return;
+        }
+
+        if (otp.length !== 6) {
+          authError.textContent = "6 xonali SMS kodini kiriting.";
+          return;
+        }
+
+        const { data, error } = await supabase.auth.verifyOtp({
+          phone,
+          token: otp,
+          type: "sms",
+        });
+        if (error) throw error;
+
+        if (authMode === "reset") {
+          if (newPassword.length < 6) {
+            authError.textContent = "Yangi parol kamida 6 belgidan iborat bo‘lsin.";
+            return;
+          }
+          const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
+          if (updateError) throw updateError;
+        }
+
+        if (data?.session) {
+          const user = data.session.user;
+          const { data: profile } = await supabase
+            .from("profiles")
+            .select("full_name, role")
+            .eq("id", user.id)
+            .maybeSingle();
+          localStorage.setItem(
+            "shovotIshBorSession",
+            JSON.stringify({
+              fullName: profile?.full_name || user.phone,
+              phone: user.phone,
+              role: profile?.role || "jobseeker",
+            })
+          );
+          updateAccountButton();
+        }
+        authModal.close();
+        authForm.reset();
+        otpWaiting = false;
+        return;
+      }
+
       if (authMode === "register") {
         const fullName = String(formData.get("fullName") || "").trim();
         if (!fullName) {

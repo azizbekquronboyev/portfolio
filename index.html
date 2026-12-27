@@ -22,7 +22,7 @@
         <a href="#employer">Ish beruvchilar</a>
       </nav>
       <div class="header-actions">
-        <button class="login-button" type="button" data-open-auth onclick="openAuthModal('login')">Kirish</button>
+        <button class="login-button" type="button" data-open-auth onclick="openAccountModal()">Kirish</button>
         <button class="post-job" type="button" data-post-job>+ Ish joylash</button>
       </div>
       <button class="menu-button" type="button" aria-label="Menyuni ochish" aria-expanded="false">
@@ -270,10 +270,40 @@
         </div>
         <label>Telefon raqam<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="+998 99 000 00 00" /></label>
         <label>Parol<input name="password" required type="password" minlength="6" autocomplete="current-password" placeholder="Kamida 6 belgi" /></label>
+        <div class="otp-fields" hidden>
+          <label>SMS kod<input name="otp" inputmode="numeric" minlength="6" maxlength="6" placeholder="6 xonali kod" /></label>
+          <label class="reset-password-field" hidden>Yangi parol<input name="newPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Kamida 6 belgi" /></label>
+        </div>
+        <div class="auth-links">
+          <button type="button" data-auth-mode="sms">SMS orqali kirish</button>
+          <button type="button" data-auth-mode="reset">Parolni unutdingizmi?</button>
+        </div>
         <p class="auth-error" id="auth-error" role="alert"></p>
         <button type="submit" id="auth-submit">Kirish <span>→</span></button>
       </form>
       <button class="auth-logout" id="auth-logout" type="button" hidden>Profildan chiqish</button>
+    </dialog>
+
+    <dialog class="modal account-modal" id="account-modal">
+      <button class="modal-close" type="button" aria-label="Yopish" data-close-account>×</button>
+      <p class="modal-kicker">Shaxsiy kabinet</p>
+      <h2 id="account-name">Profil</h2>
+      <div class="account-profile">
+        <div class="account-avatar" id="account-avatar">S</div>
+        <div>
+          <strong id="account-role">Ish izlovchi</strong>
+          <p id="account-phone"></p>
+        </div>
+      </div>
+      <div class="account-actions" id="account-actions">
+        <button type="button" id="account-job-action">Arizalarim</button>
+        <button type="button" id="account-employer-action" hidden>Ish joylash</button>
+      </div>
+      <div class="account-stats">
+        <div><strong id="account-applications-count">0</strong><span>Arizalar</span></div>
+        <div><strong id="account-jobs-count">0</strong><span>Ishlar</span></div>
+      </div>
+      <button class="account-logout" id="account-logout" type="button">Profildan chiqish</button>
     </dialog>
 
     <dialog class="modal employer-panel" id="employer-panel">
