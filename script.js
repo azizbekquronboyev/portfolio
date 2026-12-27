@@ -190,9 +190,7 @@ function openAuth(mode = "login") {
   authModal.showModal();
 }
 
-document.querySelectorAll("[data-open-auth]").forEach((button) => {
-  button.addEventListener("click", () => openAuth("login"));
-});
+window.openAuthModal = openAuth;
 
 authTabs.forEach((tab) => {
   tab.addEventListener("click", () => setAuthMode(tab.dataset.authMode));

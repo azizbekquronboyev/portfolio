@@ -22,7 +22,7 @@
         <a href="#employer">Ish beruvchilar</a>
       </nav>
       <div class="header-actions">
-        <button class="login-button" type="button" data-open-auth>Kirish</button>
+        <button class="login-button" type="button" data-open-auth onclick="openAuthModal('login')">Kirish</button>
         <button class="post-job" type="button" data-post-job>+ Ish joylash</button>
       </div>
       <button class="menu-button" type="button" aria-label="Menyuni ochish" aria-expanded="false">
@@ -306,7 +306,7 @@
     </dialog>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="supabase-config.js"></script>
-    <script src="script.js"></script>
+    <script src="supabase-config.js?v=auth2"></script>
+    <script src="script.js?v=auth2"></script>
   </body>
 </html>
