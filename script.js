@@ -19,10 +19,21 @@ function applyFilters() {
   const query = searchInput.value.trim().toLowerCase();
   const location = locationSelect.value;
   let visibleCount = 0;
+  const shovotDistrictLocations = new Set([
+    "Shovot",
+    "Gurlan",
+    "Yangibozor",
+    "Pitnak",
+    "Xazarasp",
+    "Yangiariq",
+  ]);
 
   cards.forEach((card) => {
     const categoryMatch = activeCategory === "all" || card.dataset.category === activeCategory;
-    const locationMatch = location === "all" || card.dataset.location === location;
+    const locationMatch =
+      location === "all" ||
+      card.dataset.location === location ||
+      (location === "Shovot" && shovotDistrictLocations.has(card.dataset.location));
     const searchable = (
       card.dataset.search ||
       `${card.textContent} ${card.dataset.category || ""} ${card.dataset.location || ""}`

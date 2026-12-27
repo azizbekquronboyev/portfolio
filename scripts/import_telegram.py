@@ -44,7 +44,18 @@ def infer_category(text):
 
 def infer_location(text):
     lowered = text.lower()
-    for location in ("Shovot", "Urganch", "Xiva"):
+    district_markers = (
+        ("Gurlan", ("gurlan",)),
+        ("Yangibozor", ("yangibozor",)),
+        ("Pitnak", ("pitnak",)),
+        ("Xazarasp", ("xazarasp", "hazarasp", "hazorasp")),
+        ("Yangiariq", ("yangiariq",)),
+        ("Shovot", ("shovot",)),
+    )
+    for location, markers in district_markers:
+        if any(marker in lowered for marker in markers):
+            return location
+    for location in ("Urganch", "Xiva"):
         if location.lower() in lowered:
             return location
     if "xorazm" in lowered:
@@ -72,6 +83,8 @@ def is_job_post(text):
         "maqola",
         "fikr",
         "maslahat",
+        "vakansiyalari",
+        "yakuniy natija",
     )
     if any(marker in lowered for marker in exclude_markers):
         return False
@@ -151,6 +164,15 @@ def parse_posts(markup):
         )
 
     posts.reverse()
+    shovot_locations = {"Shovot", "Gurlan", "Yangibozor", "Pitnak", "Xazarasp", "Yangiariq"}
+    posts.sort(
+        key=lambda post: (
+            post["location"] not in shovot_locations,
+            post["date"] == "",
+            post["date"],
+        ),
+        reverse=False,
+    )
     return posts[:40]
 
 
