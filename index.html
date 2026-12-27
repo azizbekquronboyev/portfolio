@@ -44,7 +44,9 @@
               <span class="field-control">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
                 <input id="search-input" type="search" placeholder="Masalan, sotuvchi" />
+                <button class="search-clear" id="search-clear" type="button" aria-label="Qidiruvni tozalash" hidden>×</button>
               </span>
+              <div class="search-suggestions" id="search-suggestions" hidden></div>
             </label>
             <label>
               <span class="field-label">Hudud</span>
@@ -75,7 +77,11 @@
             <p>Eng so'nggi</p>
             <h2>Faol e'lonlar</h2>
           </div>
-          <a href="#jobs">Barchasini ko'rish <span>→</span></a>
+          <div class="result-summary">
+            <strong id="result-count">0</strong>
+            <span>natija</span>
+            <button id="clear-all-filters" type="button" hidden>Filtrlarni tozalash</button>
+          </div>
         </div>
 
         <div class="filters" id="categories" aria-label="Yo'nalish bo'yicha filter">

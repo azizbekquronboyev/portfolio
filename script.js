@@ -23,17 +23,113 @@ function applyFilters() {
   cards.forEach((card) => {
     const categoryMatch = activeCategory === "all" || card.dataset.category === activeCategory;
     const locationMatch = location === "all" || card.dataset.location === location;
-    const searchMatch = !query || card.dataset.search.includes(query);
+    const searchable = (
+      card.dataset.search ||
+      `${card.textContent} ${card.dataset.category || ""} ${card.dataset.location || ""}`
+    ).toLowerCase();
+    const searchMatch = !query || searchable.includes(query);
     const visible = categoryMatch && locationMatch && searchMatch;
     card.classList.toggle("hidden", !visible);
     if (visible) visibleCount += 1;
   });
 
   emptyState.hidden = visibleCount !== 0;
+  document.querySelector("#result-count").textContent = String(visibleCount);
+  document.querySelector("#search-clear").hidden = searchInput.value.length === 0;
+  document.querySelector("#clear-all-filters").hidden =
+    searchInput.value.length === 0 &&
+    locationSelect.value === "all" &&
+    activeCategory === "all";
+  updateSearchSuggestions(query);
 }
 
+function updateSearchSuggestions(query) {
+  const suggestionsBox = document.querySelector("#search-suggestions");
+  if (!query) {
+    suggestionsBox.hidden = true;
+    suggestionsBox.replaceChildren();
+    return;
+  }
+
+  const unique = new Map();
+  const popularTerms = [
+    ["sotuvchi", "Lavozim"],
+    ["o'qituvchi", "Lavozim"],
+    ["haydovchi", "Lavozim"],
+    ["kassir", "Lavozim"],
+    ["admin", "Lavozim"],
+    ["operator", "Lavozim"],
+    ["omborchi", "Lavozim"],
+    ["Shovot", "Hudud"],
+    ["Urganch", "Hudud"],
+    ["Xiva", "Hudud"],
+  ];
+  popularTerms.forEach(([label, type]) => {
+    if (label.toLowerCase().includes(query)) unique.set(label, type);
+  });
+  cards.forEach((card) => {
+    const title = card.querySelector("h3")?.textContent.trim();
+    const category = card.dataset.category;
+    const location = card.dataset.location;
+    if (title && title.toLowerCase().includes(query)) unique.set(title, "Lavozim");
+    if (category && category.toLowerCase().includes(query)) unique.set(category, "Yo'nalish");
+    if (location && location.toLowerCase().includes(query)) unique.set(location, "Hudud");
+  });
+
+  const suggestions = [...unique.entries()].slice(0, 6);
+  suggestionsBox.replaceChildren();
+  suggestions.forEach(([label, type]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "search-suggestion";
+    const strong = document.createElement("strong");
+    strong.textContent = label;
+    const meta = document.createElement("span");
+    meta.textContent = type;
+    button.append(strong, meta);
+    button.addEventListener("click", () => {
+      searchInput.value = label;
+      suggestionsBox.hidden = true;
+      applyFilters();
+      document.querySelector("#jobs").scrollIntoView({ behavior: "smooth" });
+    });
+    suggestionsBox.appendChild(button);
+  });
+  suggestionsBox.hidden = suggestions.length === 0;
+}
+
+searchInput.addEventListener("input", () => {
+  applyFilters();
+});
+
+searchInput.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    searchInput.value = "";
+    applyFilters();
+  }
+});
+
+locationSelect.addEventListener("change", applyFilters);
+
+document.querySelector("#search-clear").addEventListener("click", () => {
+  searchInput.value = "";
+  searchInput.focus();
+  applyFilters();
+});
+
+document.querySelector("#clear-all-filters").addEventListener("click", () => {
+  searchInput.value = "";
+  locationSelect.value = "all";
+  activeCategory = "all";
+  filters.forEach((filter) => {
+    filter.classList.toggle("active", filter.dataset.category === "all");
+  });
+  applyFilters();
+});
+applyFilters();
+
 searchForm.addEventListener("submit", (event) => {
-  event.preventEventDefault();
+  event.preventDefault();
   applyFilters();
   document.querySelector("#jobs").scrollIntoView({ behavior: "smooth" });
 });
@@ -595,6 +691,7 @@ function renderTelegramJobs(payload) {
 
   cards.splice(0, cards.length, ...[...grid.querySelectorAll(".job-card")]);
   bindDetailButtons(payload.posts);
+  applyFilters();
 }
 
 function bindDetailButtons(posts) {
