@@ -486,6 +486,43 @@ function bindDetailButtons(posts) {
   });
 }
 
+function bindStaticDetailButtons() {
+  const detailModal = document.querySelector("#job-detail-modal");
+  const callButton = document.querySelector("#detail-call");
+
+  document.querySelectorAll("[data-static-detail]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const card = button.closest(".job-card");
+      document.querySelector("#detail-location").textContent =
+        card.dataset.location || "Hudud";
+      document.querySelector("#detail-title").textContent =
+        card.querySelector("h3")?.textContent || "Ish o'rinlari";
+      document.querySelector("#detail-category").textContent =
+        card.dataset.category || "Ish";
+      document.querySelector("#detail-salary").textContent =
+        card.querySelector(".job-card-foot strong")?.textContent.trim() || "Kelishiladi";
+
+      const company = card.querySelector(".job-card-body > p")?.textContent || "";
+      const meta = [...card.querySelectorAll(".job-meta span")].map((item) => item.textContent.trim()).join("\n");
+      document.querySelector("#detail-description").textContent =
+        `${company}\n${meta}\n\nBatafsil ma'lumotlar uchun murojaat qiling.`;
+
+      callButton.onclick = () => {
+        detailModal.close();
+        if (!getSession()) {
+          openAuth("register");
+          authError.textContent = "Murojaat qilish uchun ro'yxatdan o'ting.";
+        } else {
+          modal.showModal();
+        }
+      };
+      detailModal.showModal();
+    });
+  });
+}
+
+bindStaticDetailButtons();
+
 fetch("jobs.json", { cache: "no-store" })
   .then((response) => (response.ok ? response.json() : null))
   .then(async (payload) => {
